@@ -9,8 +9,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <inttypes.h>
+#include "esp_timer.h"
 #include "esp_log.h"
 
+#include "uart_wrapper.h"
 #include "udp_audio.h"
 #include "tcp_audio.h"
 
@@ -606,20 +608,37 @@ void bt_app_a2d_cb(esp_a2d_cb_event_t event, esp_a2d_cb_param_t *param)
     }
 }
 
+static uint16_t s_drop_pkt_cnt = 0;
 void bt_app_a2d_data_cb(const uint8_t *data, uint32_t len)
 {
     // write_ringbuf(data, len);
+    static int64_t start_time;
 
     /* Queue audio data for UDP transmission (non-blocking) */
     if (s_audio_state == ESP_A2D_AUDIO_STATE_STARTED)
     {
-        udp_queue_audio_data(data, len);
+        // esp_err_t err = udp_queue_audio_data(data, len);
+        size_t sent = uart_tx(data, len);
+        if (sent < len)
+        {
+            ++s_drop_pkt_cnt;
+            ESP_LOGW(BT_AV_TAG, "Previous audio data not yet processed, BT Pkt Count : %d, Dropped Pkt Count : %d",
+                     s_pkt_cnt, s_drop_pkt_cnt);
+        }
+    }
+
+    if (s_pkt_cnt % 100 == 0)
+    {
+        start_time = esp_timer_get_time();  // Start timing in microseconds
+        ESP_LOGI(BT_AV_TAG, "Start receiving audio data...");
     }
 
     /* log the number every 100 packets */
     if (++s_pkt_cnt % 100 == 0)
     {
-        ESP_LOGI(BT_AV_TAG, "Audio packet count: %"PRIu32, s_pkt_cnt);
+        ESP_LOGI(BT_AV_TAG, "Audio packet count: %d, 100 pkt Time Avg = %d(us), Dropped Pkt Count : %d, Percent = %.2f%%, esp_get_free_heap_size=%d",
+                 s_pkt_cnt, (esp_timer_get_time() - start_time)/100, s_drop_pkt_cnt, (float)s_drop_pkt_cnt / s_pkt_cnt * 100, esp_get_free_heap_size());
+        start_time = esp_timer_get_time();
     }
 
 }

@@ -51,6 +51,13 @@ void wifi_init_softap(void)
     esp_netif_create_default_wifi_ap();
 
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+    wifi_tx_rate_config_t tx_rate_config = {
+        .phymode = WIFI_PHY_MODE_HT40,
+        .rate = WIFI_PHY_RATE_MCS7_LGI,
+        .ersu = false,
+        .dcm = false,
+    };
+
     ESP_ERROR_CHECK(esp_wifi_init(&cfg));
 
     ESP_ERROR_CHECK(esp_event_handler_instance_register(WIFI_EVENT,
@@ -83,7 +90,11 @@ void wifi_init_softap(void)
 
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &wifi_config));
+
+    // ESP_ERROR_CHECK(esp_wifi_config_80211_tx(WIFI_IF_AP, &tx_rate_config));
+
     ESP_ERROR_CHECK(esp_wifi_start());
+    ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
 
     ESP_LOGI(TAG, "wifi_init_softap finished. SSID:%s password:%s channel:%d",
              EXAMPLE_ESP_WIFI_SSID, EXAMPLE_ESP_WIFI_PASS, EXAMPLE_ESP_WIFI_CHANNEL);

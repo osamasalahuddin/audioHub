@@ -15,6 +15,9 @@ esp_err_t udp_queue_audio_data(const uint8_t *data, uint32_t len);
 /* Start UDP transmission task */
 esp_err_t udp_audio_task_start(void);
 
+/* Start UDP statistics task */
+esp_err_t udp_audio_stats_task_start(void);
+
 /* Stop UDP transmission task */
 void udp_audio_task_stop(void);
 
