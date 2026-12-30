@@ -1,0 +1,5 @@
+# The app's real Bluetooth options come from ../sdkconfig (see gen_config.py).
+# This one exists because main/Kconfig.projbuild depends on it.
+config BT_CLASSIC_ENABLED
+    bool
+    default y

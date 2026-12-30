@@ -1,0 +1,7 @@
+/build/
+/sdkconfig
+/sdkconfig.old
+/selftest/build/
+/selftest/sdkconfig
+/selftest/sdkconfig.old
+__pycache__/

@@ -1,0 +1,5 @@
+CONFIG_IDF_TARGET="linux"
+# Not the firmware's 100: udp_audio.c delays by pdMS_TO_TICKS(2), which is 0 at
+# 100 Hz, and FreeRTOS asserts on that (here as on the chip).
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
