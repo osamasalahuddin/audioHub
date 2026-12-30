@@ -1,5 +1,0 @@
-# Settings of the host side: the kernel, logging, NVS. What the app and the
-# drivers see comes from the firmware's ../sdkconfig (tools/gen_config.py).
-CONFIG_IDF_TARGET="linux"
-CONFIG_FREERTOS_HZ=100
-CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384

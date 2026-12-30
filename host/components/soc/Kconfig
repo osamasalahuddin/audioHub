@@ -1,2 +1,0 @@
-# The host side of ESP-IDF needs the options of the original component.
-source "$IDF_PATH/components/soc/Kconfig"
